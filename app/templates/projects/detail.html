@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.name }}{% endblock %}
+{% block header_title %}{{ project.name }}{% endblock %}
+{% block header_subtitle %}Project details and tasks{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>{{ project.name }}</h2>
+        <p>Managed by <strong>{{ project.manager.username }}</strong></p>
+    </div>
+    <div class="action-group">
+        {% if current_user.role in ['admin', 'manager'] %}
+        <a href="{{ url_for('tasks.create_task', project_id=project.id) }}" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Add Task</a>
+        <a href="{{ url_for('projects.manage_members', id=project.id) }}" class="btn btn-secondary btn-sm"><i class="fas fa-users"></i> Members</a>
+        <a href="{{ url_for('projects.edit_project', id=project.id) }}" class="btn btn-secondary btn-sm"><i class="fas fa-edit"></i> Edit</a>
+        {% endif %}
+        {% if current_user.role == 'admin' or (current_user.role == 'manager' and project.manager_id == current_user.id) %}
+        <form method="POST" action="{{ url_for('projects.delete_project', id=project.id) }}" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this project?');">
+            <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<div class="detail-grid">
+    <!-- Main Info -->
+    <div>
+        <!-- Description -->
+        <div class="card" style="margin-bottom:24px;">
+            <div class="card-header">
+                <h3><i class="fas fa-info-circle" style="color:var(--accent-blue-light);margin-right:8px;"></i>Details</h3>
+                <span class="badge badge-{{ project.status }}">{{ project.status }}</span>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Description</div>
+                <div class="detail-value">{{ project.description or 'No description provided.' }}</div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                <div class="detail-item">
+                    <div class="detail-label">Start Date</div>
+                    <div class="detail-value">{{ project.start_date if project.start_date else '—' }}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Deadline</div>
+                    <div class="detail-value">{{ project.deadline if project.deadline else '—' }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tasks -->
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-tasks" style="color:var(--accent-purple-light);margin-right:8px;"></i>Tasks ({{ tasks|length }})</h3>
+                {% if current_user.role in ['admin', 'manager'] %}
+                <a href="{{ url_for('tasks.create_task', project_id=project.id) }}" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Add</a>
+                {% endif %}
+            </div>
+            {% if tasks %}
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Task</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Assigned To</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for task in tasks %}
+                        <tr>
+                            <td><strong>{{ task.title }}</strong></td>
+                            <td><span class="badge badge-{{ task.priority }}">{{ task.priority }}</span></td>
+                            <td><span class="badge badge-{{ task.status|replace(' ', '-') }}">{{ task.status|replace('_', ' ')|title }}</span></td>
+                            <td>{{ task.assignee.username if task.assignee else '—' }}</td>
+                            <td>
+                                <div class="action-group">
+                                    <a href="{{ url_for('tasks.task_detail', id=task.id) }}" class="btn btn-secondary btn-sm"><i class="fas fa-eye"></i></a>
+                                    <a href="{{ url_for('tasks.update_task', id=task.id) }}" class="btn btn-secondary btn-sm"><i class="fas fa-edit"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">📝</div>
+                <h3>No tasks yet</h3>
+                <p>Add tasks to track your project progress.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div>
+        <!-- Members -->
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-users" style="color:var(--accent-green-light);margin-right:8px;"></i>Members</h3>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Project Manager</div>
+                <div class="member-chip">
+                    <i class="fas fa-crown" style="color:var(--accent-yellow-light);"></i>
+                    {{ project.manager.username }}
+                </div>
+            </div>
+            {% if members %}
+            <div class="detail-item">
+                <div class="detail-label">Team Members</div>
+                <div class="members-list">
+                    {% for member in members %}
+                    <div class="member-chip">
+                        <i class="fas fa-user"></i>
+                        {{ member.username }}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% else %}
+            <p style="color:var(--text-muted);font-size:0.88rem;">No team members assigned yet.</p>
+            {% endif %}
+            {% if current_user.role in ['admin', 'manager'] %}
+            <div style="margin-top:16px;">
+                <a href="{{ url_for('projects.manage_members', id=project.id) }}" class="btn btn-secondary btn-sm" style="width:100%;justify-content:center;">
+                    <i class="fas fa-user-plus"></i> Manage Members
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

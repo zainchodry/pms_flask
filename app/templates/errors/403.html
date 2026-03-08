@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>403 — Forbidden</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="error-wrapper">
+        <div class="animate-in">
+            <div class="error-code">403</div>
+            <h2 class="error-title">Access Forbidden</h2>
+            <p class="error-message">You don't have permission to access this page.</p>
+            <div class="action-group" style="justify-content:center;">
+                <a href="javascript:history.back()" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Go Back</a>
+                {% if current_user.is_authenticated %}
+                    {% if current_user.role == 'admin' %}
+                    <a href="{{ url_for('dashboard.admin_dashboard') }}" class="btn btn-primary"><i class="fas fa-home"></i> Dashboard</a>
+                    {% elif current_user.role == 'manager' %}
+                    <a href="{{ url_for('dashboard.manager_dashboard') }}" class="btn btn-primary"><i class="fas fa-home"></i> Dashboard</a>
+                    {% else %}
+                    <a href="{{ url_for('dashboard.member_dashboard') }}" class="btn btn-primary"><i class="fas fa-home"></i> Dashboard</a>
+                    {% endif %}
+                {% else %}
+                <a href="{{ url_for('auth.login') }}" class="btn btn-primary"><i class="fas fa-sign-in-alt"></i> Login</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>

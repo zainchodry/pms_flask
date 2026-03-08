@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Members — {{ project.name }}{% endblock %}
+{% block header_title %}Manage Members{% endblock %}
+{% block header_subtitle %}{{ project.name }}{% endblock %}
+
+{% block content %}
+<div style="max-width:640px;">
+    <!-- Current Members -->
+    <div class="card" style="margin-bottom:24px;">
+        <div class="card-header">
+            <h3><i class="fas fa-users" style="color:var(--accent-blue-light);margin-right:8px;"></i>Current Members</h3>
+        </div>
+        {% if current_members %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for member in current_members %}
+                    <tr>
+                        <td><strong>{{ member.username }}</strong></td>
+                        <td>{{ member.email }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('projects.remove_member', project_id=project.id, user_id=member.id) }}" onsubmit="return confirm('Remove this member?');">
+                                <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-times"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="color:var(--text-muted);font-size:0.88rem;">No members assigned yet.</p>
+        {% endif %}
+    </div>
+
+    <!-- Add Members -->
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-user-plus" style="color:var(--accent-green-light);margin-right:8px;"></i>Add Members</h3>
+        </div>
+        {% if form.members.choices %}
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            <div class="form-group">
+                {{ form.members.label }}
+                {{ form.members(class="form-control") }}
+                <p style="font-size:0.78rem;color:var(--text-muted);margin-top:6px;">Hold Ctrl/Cmd to select multiple members.</p>
+            </div>
+            <button type="submit" class="btn btn-success"><i class="fas fa-plus"></i> Add Selected Members</button>
+        </form>
+        {% else %}
+        <p style="color:var(--text-muted);font-size:0.88rem;">No available members to add.</p>
+        {% endif %}
+    </div>
+
+    <div style="margin-top:20px;">
+        <a href="{{ url_for('projects.project_detail', id=project.id) }}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back to Project</a>
+    </div>
+</div>
+{% endblock %}

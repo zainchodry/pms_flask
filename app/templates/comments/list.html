@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Comments — {{ task.title }}{% endblock %}
+{% block header_title %}Task Comments{% endblock %}
+{% block header_subtitle %}{{ task.title }}{% endblock %}
+
+{% block content %}
+<div style="max-width:720px;">
+    <div class="page-header">
+        <div>
+            <h2>Comments</h2>
+            <p>Discussion for <a href="{{ url_for('tasks.task_detail', id=task.id) }}"><strong>{{ task.title }}</strong></a></p>
+        </div>
+        <a href="{{ url_for('tasks.task_detail', id=task.id) }}" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left"></i> Back to Task</a>
+    </div>
+
+    <!-- Add Comment -->
+    <div class="card" style="margin-bottom:24px;">
+        <div class="card-header">
+            <h3><i class="fas fa-pen" style="color:var(--accent-purple-light);margin-right:8px;"></i>Add Comment</h3>
+        </div>
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            <div class="form-group">
+                {{ form.comment(class="form-control", placeholder="Write your comment here...", rows="3") }}
+                {% for error in form.comment.errors %}
+                    <div class="form-error"><i class="fas fa-exclamation-circle"></i> {{ error }}</div>
+                {% endfor %}
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Post Comment</button>
+        </form>
+    </div>
+
+    <!-- Comments List -->
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-comments" style="color:var(--accent-blue-light);margin-right:8px;"></i>All Comments ({{ comments|length }})</h3>
+        </div>
+        {% if comments %}
+            {% for comment in comments %}
+            <div class="comment-item">
+                <div class="comment-avatar">{{ comment.author.username[0]|upper }}</div>
+                <div class="comment-body">
+                    <div class="comment-meta">
+                        <span class="comment-author">{{ comment.author.username }}</span>
+                        <span class="comment-time">{{ comment.created_at.strftime('%b %d, %Y at %H:%M') }}</span>
+                    </div>
+                    <div class="comment-text">{{ comment.comment }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+        <div class="empty-state" style="padding:30px;">
+            <div class="empty-icon">💬</div>
+            <h3>No comments yet</h3>
+            <p>Be the first to leave a comment!</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}{{ task.title }}{% endblock %}
+{% block header_title %}{{ task.title }}{% endblock %}
+{% block header_subtitle %}Task details{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>{{ task.title }}</h2>
+        <p>Part of <a href="{{ url_for('projects.project_detail', id=task.project_id) }}"><strong>{{ task.project.name }}</strong></a></p>
+    </div>
+    <div class="action-group">
+        <a href="{{ url_for('tasks.update_task', id=task.id) }}" class="btn btn-primary btn-sm"><i class="fas fa-edit"></i> Update Status</a>
+        <a href="{{ url_for('comments.task_comments', task_id=task.id) }}" class="btn btn-secondary btn-sm"><i class="fas fa-comments"></i> Comments</a>
+        {% if current_user.role in ['admin', 'manager'] %}
+        <form method="POST" action="{{ url_for('tasks.delete_task', id=task.id) }}" style="display:inline;" onsubmit="return confirm('Delete this task?');">
+            <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<div class="detail-grid">
+    <div>
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-info-circle" style="color:var(--accent-blue-light);margin-right:8px;"></i>Task Details</h3>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Description</div>
+                <div class="detail-value">{{ task.description or 'No description provided.' }}</div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                <div class="detail-item">
+                    <div class="detail-label">Priority</div>
+                    <div class="detail-value"><span class="badge badge-{{ task.priority }}">{{ task.priority }}</span></div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Status</div>
+                    <div class="detail-value"><span class="badge badge-{{ task.status|replace(' ', '-') }}">{{ task.status|replace('_', ' ')|title }}</span></div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Deadline</div>
+                    <div class="detail-value">{{ task.deadline if task.deadline else '—' }}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Created</div>
+                    <div class="detail-value">{{ task.created_at.strftime('%Y-%m-%d') if task.created_at else '—' }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div>
+        <div class="card" style="margin-bottom:24px;">
+            <div class="card-header">
+                <h3><i class="fas fa-user" style="color:var(--accent-green-light);margin-right:8px;"></i>Assignment</h3>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Assigned To</div>
+                <div class="detail-value">
+                    {% if task.assignee %}
+                    <div class="member-chip"><i class="fas fa-user"></i> {{ task.assignee.username }}</div>
+                    {% else %}
+                    <span style="color:var(--text-muted);">Unassigned</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Project</div>
+                <div class="detail-value">
+                    <a href="{{ url_for('projects.project_detail', id=task.project_id) }}" class="member-chip">
+                        <i class="fas fa-folder"></i> {{ task.project.name }}
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Comments Link -->
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-comments" style="color:var(--accent-yellow-light);margin-right:8px;"></i>Comments</h3>
+            </div>
+            <p style="color:var(--text-muted);font-size:0.88rem;margin-bottom:12px;">{{ task.comments|length }} comment{{ 's' if task.comments|length != 1 else '' }}</p>
+            <a href="{{ url_for('comments.task_comments', task_id=task.id) }}" class="btn btn-secondary btn-sm" style="width:100%;justify-content:center;">
+                <i class="fas fa-comments"></i> View & Add Comments
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

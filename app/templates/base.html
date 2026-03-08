@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PMS{% endblock %} — Project Manager</title>
+    <meta name="description" content="Project Management System - Manage projects, tasks, and teams efficiently.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- ======= SIDEBAR ======= -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">📋</div>
+                <h2>PMS Flask</h2>
+            </div>
+
+            <nav class="sidebar-nav">
+                <!-- Dashboard -->
+                <div class="nav-section">
+                    <div class="nav-section-title">Dashboard</div>
+                    {% if current_user.role == 'admin' %}
+                        <a href="{{ url_for('dashboard.admin_dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard.admin_dashboard' %}active{% endif %}">
+                            <span class="nav-icon"><i class="fas fa-chart-pie"></i></span>Admin Dashboard
+                        </a>
+                    {% elif current_user.role == 'manager' %}
+                        <a href="{{ url_for('dashboard.manager_dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard.manager_dashboard' %}active{% endif %}">
+                            <span class="nav-icon"><i class="fas fa-chart-line"></i></span>Manager Dashboard
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('dashboard.member_dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard.member_dashboard' %}active{% endif %}">
+                            <span class="nav-icon"><i class="fas fa-home"></i></span>My Dashboard
+                        </a>
+                    {% endif %}
+                </div>
+
+                <!-- Projects -->
+                <div class="nav-section">
+                    <div class="nav-section-title">Projects</div>
+                    <a href="{{ url_for('projects.project_list') }}" class="nav-link {% if request.endpoint == 'projects.project_list' %}active{% endif %}">
+                        <span class="nav-icon"><i class="fas fa-folder-open"></i></span>All Projects
+                    </a>
+                    {% if current_user.role in ['admin', 'manager'] %}
+                        <a href="{{ url_for('projects.create_project') }}" class="nav-link {% if request.endpoint == 'projects.create_project' %}active{% endif %}">
+                            <span class="nav-icon"><i class="fas fa-plus-circle"></i></span>Create Project
+                        </a>
+                    {% endif %}
+                </div>
+
+                <!-- Tasks -->
+                <div class="nav-section">
+                    <div class="nav-section-title">Tasks</div>
+                    <a href="{{ url_for('tasks.task_list') }}" class="nav-link {% if request.endpoint == 'tasks.task_list' %}active{% endif %}">
+                        <span class="nav-icon"><i class="fas fa-tasks"></i></span>All Tasks
+                    </a>
+                </div>
+
+                <!-- Admin Only -->
+                {% if current_user.role == 'admin' %}
+                <div class="nav-section">
+                    <div class="nav-section-title">Administration</div>
+                    <a href="{{ url_for('users.users_list') }}" class="nav-link {% if request.endpoint == 'users.users_list' %}active{% endif %}">
+                        <span class="nav-icon"><i class="fas fa-users"></i></span>Manage Users
+                    </a>
+                    <a href="{{ url_for('users.create_user') }}" class="nav-link {% if request.endpoint == 'users.create_user' %}active{% endif %}">
+                        <span class="nav-icon"><i class="fas fa-user-plus"></i></span>Add User
+                    </a>
+                </div>
+                {% endif %}
+
+                <!-- Account -->
+                <div class="nav-section">
+                    <div class="nav-section-title">Account</div>
+                    <a href="{{ url_for('users.profile') }}" class="nav-link {% if request.endpoint == 'users.profile' %}active{% endif %}">
+                        <span class="nav-icon"><i class="fas fa-user-circle"></i></span>My Profile
+                    </a>
+                    <a href="{{ url_for('auth.logout') }}" class="nav-link">
+                        <span class="nav-icon"><i class="fas fa-sign-out-alt"></i></span>Logout
+                    </a>
+                </div>
+            </nav>
+
+            <!-- Sidebar Footer -->
+            <div class="sidebar-footer">
+                <div class="user-info-card">
+                    <div class="user-avatar {{ current_user.role }}">
+                        {{ current_user.username[0]|upper }}
+                    </div>
+                    <div class="user-details">
+                        <div class="user-name">{{ current_user.username }}</div>
+                        <div class="user-role role-{{ current_user.role }}">{{ current_user.role }}</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ======= MAIN CONTENT ======= -->
+        <div class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-title">
+                    <h1>{% block header_title %}Dashboard{% endblock %}</h1>
+                    <p>{% block header_subtitle %}{% endblock %}</p>
+                </div>
+                <div class="header-actions">
+                    <a href="{{ url_for('users.profile') }}" class="btn btn-secondary btn-sm">
+                        <i class="fas fa-user"></i> {{ current_user.username }}
+                    </a>
+                    <a href="{{ url_for('auth.logout') }}" class="btn btn-secondary btn-sm">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </a>
+                </div>
+            </header>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <div class="flash-container" id="flashContainer">
+                    {% for category, message in messages %}
+                    <div class="flash-message {{ category }}" onclick="this.remove()">
+                        {% if category == 'success' %}<i class="fas fa-check-circle"></i>
+                        {% elif category == 'danger' %}<i class="fas fa-exclamation-circle"></i>
+                        {% elif category == 'warning' %}<i class="fas fa-exclamation-triangle"></i>
+                        {% else %}<i class="fas fa-info-circle"></i>{% endif %}
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            {% endwith %}
+
+            <!-- Page Content -->
+            <div class="content-area animate-in">
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Auto-dismiss flash messages after 5 seconds
+        setTimeout(() => {
+            const container = document.getElementById('flashContainer');
+            if (container) {
+                container.querySelectorAll('.flash-message').forEach((msg, i) => {
+                    setTimeout(() => {
+                        msg.style.opacity = '0';
+                        msg.style.transform = 'translateX(30px)';
+                        setTimeout(() => msg.remove(), 300);
+                    }, i * 200);
+                });
+            }
+        }, 5000);
+
+        // Mobile sidebar toggle
+        document.addEventListener('DOMContentLoaded', () => {
+            const menuBtn = document.getElementById('menuToggle');
+            const sidebar = document.getElementById('sidebar');
+            if (menuBtn) {
+                menuBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+            }
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

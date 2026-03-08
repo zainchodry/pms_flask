@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile{% endblock %}
+{% block header_title %}My Profile{% endblock %}
+{% block header_subtitle %}Your account details{% endblock %}
+
+{% block content %}
+<div class="profile-card card">
+    <div class="profile-header">
+        <div class="profile-avatar {{ current_user.role }}" style="background: var(--gradient-{% if current_user.role == 'admin' %}purple{% elif current_user.role == 'manager' %}blue{% else %}green{% endif %});">
+            {{ current_user.username[0]|upper }}
+        </div>
+        <div>
+            <h2 class="profile-name">{{ current_user.username }}</h2>
+            <p class="profile-email">{{ current_user.email }}</p>
+            <span class="badge badge-{{ current_user.role }}" style="margin-top:8px;">{{ current_user.role }}</span>
+        </div>
+    </div>
+
+    <div style="border-top:1px solid var(--border-color);padding-top:24px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+            <div class="detail-item">
+                <div class="detail-label">Username</div>
+                <div class="detail-value">{{ current_user.username }}</div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Email</div>
+                <div class="detail-value">{{ current_user.email }}</div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Role</div>
+                <div class="detail-value"><span class="badge badge-{{ current_user.role }}">{{ current_user.role }}</span></div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Member Since</div>
+                <div class="detail-value">{{ current_user.created_at.strftime('%B %d, %Y') if current_user.created_at else '—' }}</div>
+            </div>
+        </div>
+    </div>
+
+    {% if current_user.role == 'member' %}
+    <div style="border-top:1px solid var(--border-color);padding-top:24px;margin-top:24px;">
+        <div class="detail-item">
+            <div class="detail-label">Assigned Tasks</div>
+            <div class="detail-value">{{ current_user.assigned_tasks|length }} task{{ 's' if current_user.assigned_tasks|length != 1 else '' }}</div>
+        </div>
+    </div>
+    {% elif current_user.role == 'manager' %}
+    <div style="border-top:1px solid var(--border-color);padding-top:24px;margin-top:24px;">
+        <div class="detail-item">
+            <div class="detail-label">Managed Projects</div>
+            <div class="detail-value">{{ current_user.managed_projects|length }} project{{ 's' if current_user.managed_projects|length != 1 else '' }}</div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

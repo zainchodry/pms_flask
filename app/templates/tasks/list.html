@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Tasks{% endblock %}
+{% block header_title %}Tasks{% endblock %}
+{% block header_subtitle %}Browse and manage all tasks{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>Tasks</h2>
+        <p>{{ tasks|length }} task{{ 's' if tasks|length != 1 else '' }} found</p>
+    </div>
+</div>
+
+{% if tasks %}
+<div class="card">
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Task</th>
+                    <th>Project</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Assigned To</th>
+                    <th>Deadline</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in tasks %}
+                <tr>
+                    <td><strong>{{ task.title }}</strong></td>
+                    <td>
+                        <a href="{{ url_for('projects.project_detail', id=task.project_id) }}">{{ task.project.name }}</a>
+                    </td>
+                    <td><span class="badge badge-{{ task.priority }}">{{ task.priority }}</span></td>
+                    <td><span class="badge badge-{{ task.status|replace(' ', '-') }}">{{ task.status|replace('_', ' ')|title }}</span></td>
+                    <td>{{ task.assignee.username if task.assignee else '—' }}</td>
+                    <td>{{ task.deadline if task.deadline else '—' }}</td>
+                    <td>
+                        <div class="action-group">
+                            <a href="{{ url_for('tasks.task_detail', id=task.id) }}" class="btn btn-secondary btn-sm" title="View"><i class="fas fa-eye"></i></a>
+                            <a href="{{ url_for('tasks.update_task', id=task.id) }}" class="btn btn-secondary btn-sm" title="Update"><i class="fas fa-edit"></i></a>
+                            {% if current_user.role in ['admin', 'manager'] %}
+                            <form method="POST" action="{{ url_for('tasks.delete_task', id=task.id) }}" style="display:inline;" onsubmit="return confirm('Delete this task?');">
+                                <button type="submit" class="btn btn-danger btn-sm" title="Delete"><i class="fas fa-trash"></i></button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <div class="empty-icon">📝</div>
+        <h3>No tasks found</h3>
+        <p>{% if current_user.role == 'member' %}You don't have any tasks assigned to you yet.{% else %}No tasks have been created yet.{% endif %}</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
